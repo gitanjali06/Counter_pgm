@@ -48,8 +48,13 @@ pub struct Counter {
 
 #[derive(Accounts)]
 pub struct Initialize<'info>{
+
     //creating account
-    #[account(init, payer=signer, space = 8+8+32)]
+    //#[account(init, payer=signer, space = 8+8+32)]
+
+    //creating account using PDA
+    #[account(init, payer=signer, space = 8+8+32,
+    seeds = [b"counter", signer.key().as_ref()], bump)]
     pub counter:Account<'info, Counter>,
      #[account(mut)]
     pub signer:Signer<'info>,
@@ -58,7 +63,14 @@ pub struct Initialize<'info>{
 
 #[derive(Accounts)]
 pub struct Increment<'info>{
-    #[account(mut)]
+   // #[account(mut)]
+    //pub counter:Account<'info, Counter>,
+    // to accept pda account
+    #[account(
+    mut,
+    seeds = [b"counter", signer.key().as_ref()],
+    bump
+)]
     pub counter:Account<'info, Counter>,
     pub signer:Signer<'info>,
 }
